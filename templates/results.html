@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>检测结果 - 游泳馆行为检测</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Microsoft YaHei', 'Segoe UI', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a5a9c, #2a7cc7, #1a5a9c);
+            min-height: 100vh;
+            padding: 20px;
+            color: white;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .back-btn {
+            position: absolute;
+            top: 30px;
+            left: 30px;
+            background: rgba(255, 255, 255, 0.15);
+            border: none;
+            color: white;
+            padding: 12px 25px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .back-btn:hover {
+            background: rgba(255, 255, 255, 0.25);
+            transform: translateY(-3px);
+        }
+
+        .back-btn:active {
+            transform: translateY(0);
+        }
+
+        .results-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-top: 20px;
+        }
+
+        @media (max-width: 900px) {
+            .results-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .image-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+        }
+
+        .card-title {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            text-align: center;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .image-wrapper {
+            width: 100%;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+        }
+
+        .result-image {
+            width: 100%;
+            display: block;
+        }
+
+        .detection-info {
+            margin-top: 25px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 15px;
+            padding: 20px;
+        }
+
+        .info-title {
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+            color: #00b4db;
+            text-align: center;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .behavior-stats {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .behavior-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            transition: transform 0.3s ease;
+        }
+
+        .behavior-item:hover {
+            transform: translateX(5px);
+        }
+
+        .behavior-count {
+            font-weight: bold;
+            font-size: 1.4rem;
+            min-width: 50px;
+            text-align: center;
+            margin-right: 15px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            padding: 8px;
+        }
+
+        .swimming-item {
+            background: rgba(76, 175, 80, 0.2);
+            border-left: 4px solid #4CAF50;
+        }
+
+        .tread-item {
+            background: rgba(255, 193, 7, 0.2);
+            border-left: 4px solid #FFC107;
+        }
+
+        .drowning-item {
+            background: rgba(244, 67, 54, 0.2);
+            border-left: 4px solid #F44336;
+        }
+
+        .other-item {
+            background: rgba(100, 100, 100, 0.2);
+            border-left: 4px solid #cccccc;
+        }
+
+        .stats-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .stat-card {
+            background: rgba(0, 180, 219, 0.2);
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            border: 1px solid rgba(0, 180, 219, 0.4);
+        }
+
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            margin: 10px 0;
+            color: #00b4db;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        .new-upload {
+            text-align: center;
+            margin-top: 40px;
+        }
+
+        .new-upload-btn {
+            background: #00b4db;
+            color: white;
+            border: none;
+            padding: 15px 50px;
+            font-size: 1.2rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .new-upload-btn:hover {
+            background: #0083b0;
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 60px;
+            padding: 20px;
+            opacity: 0.7;
+        }
+
+        .alert-banner {
+            background: rgba(244, 67, 54, 0.3);
+            border: 2px solid #F44336;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 20px;
+            text-align: center;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 0.7; }
+            50% { opacity: 1; }
+            100% { opacity: 0.7; }
+        }
+
+        .alert-icon {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <button class="back-btn" onclick="window.location.href='/';">← 返回上传</button>
+
+        <header>
+            <h1>游泳行为检测结果</h1>
+            <p>YOLO模型已完成图像分析</p>
+        </header>
+
+        <div class="results-container">
+            <div class="image-card">
+                <h2 class="card-title">原始图片</h2>
+                <div class="image-wrapper">
+                    <img src="{{ url_for('uploaded_file', filename=original) }}" alt="Original Image" class="result-image">
+                </div>
+            </div>
+
+            <div class="image-card">
+                <h2 class="card-title">检测结果</h2>
+                <div class="image-wrapper">
+                    <img src="{{ url_for('result_file', filename=result) }}" alt="Detection Result" class="result-image">
+                </div>
+
+                <div class="detection-info">
+                    <h3 class="info-title">行为检测统计</h3>
+
+                    <div class="behavior-stats">
+                        {% for stat in behavior_stats %}
+                            {% if "游泳" in stat.name %}
+                                <div class="behavior-item swimming-item">
+                                    <div class="behavior-count">{{ stat.count }}</div>
+                                    <div class="behavior-name">{{ stat.name }}</div>
+                                </div>
+                            {% elif "踩水" in stat.name %}
+                                <div class="behavior-item tread-item">
+                                    <div class="behavior-count">{{ stat.count }}</div>
+                                    <div class="behavior-name">{{ stat.name }}</div>
+                                </div>
+                            {% elif "溺水" in stat.name %}
+                                <div class="behavior-item drowning-item">
+                                    <div class="behavior-count">{{ stat.count }}</div>
+                                    <div class="behavior-name">{{ stat.name }}</div>
+                                </div>
+                            {% else %}
+                                <div class="behavior-item other-item">
+                                    <div class="behavior-count">{{ stat.count }}</div>
+                                    <div class="behavior-name">{{ stat.name }}</div>
+                                </div>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+
+                    <div class="stats-summary">
+                        <div class="stat-card">
+                            <div class="stat-label">检测人数</div>
+                            <div class="stat-value">
+                                {% set total = behavior_stats | sum(attribute='count') %}
+                                {{ total }}
+                            </div>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-label">处理时间</div>
+                            <div class="stat-value">{{ process_time }}秒</div>
+                        </div>
+                    </div>
+
+                    {% for stat in behavior_stats %}
+                        {% if "溺水" in stat.name and stat.count > 0 %}
+                            <div class="alert-banner">
+                                <div class="alert-icon">🆘</div>
+                                <h3>检测到溺水行为！</h3>
+                                <p>系统检测到{{ stat.count }}个溺水行为，请立即采取救援措施！</p>
+                            </div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <div class="new-upload">
+            <button class="new-upload-btn" onclick="window.location.href='/';">检测新图片</button>
+        </div>
+
+        <footer>
+            <p>游泳馆安全监控系统 © 2025 | 基于Ultralytics YOLOv11模型</p>
+        </footer>
+    </div>
+</body>
+</html>
